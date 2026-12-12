@@ -1,0 +1,13 @@
+POCKET BUDGET — QUICK START (NO PAID RENDER BLUEPRINT)
+
+1. Update GitHub repository with this ZIP CONTENTS (not the ZIP itself).
+2. Supabase Free: create project; copy SESSION POOLER URL to Render DATABASE_URL; set DB_SSL=true.
+3. Render: New > Web Service > GitHub Finances > plan Free; root blank; build npm install --omit=dev; start npm start. Do NOT create database or Cron Jobs on Render.
+4. Add application secret environment variables through Render dashboard (see README).
+5. Once you have your HTTPS Render URL, set APP_ORIGIN and redeploy.
+6. Confirm the login and categories using sandbox data.
+7. cron-job.org: 9:55 PM Arizona GET /health; 10 PM Arizona POST /internal/nightly with secret request header.
+8. On iPhone Safari, Add to Home Screen; enable notifications in the installed app.
+9. Only after Plaid approval/security review, connect Chase/Citi to app separately. Apple Card imports remain manual.
+
+WARNING: This is a free-tier pilot, NOT independently audited banking production software. Free hosting may sleep/delay reports; access and fees depend on provider terms.

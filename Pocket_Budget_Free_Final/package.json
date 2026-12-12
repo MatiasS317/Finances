@@ -1,0 +1,9 @@
+{
+  "name": "pocket-budget-autosync",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/server.js", "dev": "node --watch src/server.js", "test": "node --test", "password-hash": "node src/hash-password.js", "daily": "node jobs/daily.js" },
+  "dependencies": { "express": "^4.21.2", "pg": "^8.13.1", "jose": "^5.9.6", "web-push": "^3.6.7", "helmet": "^8.0.0" }
+}

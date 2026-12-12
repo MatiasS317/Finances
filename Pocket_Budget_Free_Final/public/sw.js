@@ -1,0 +1,2 @@
+self.addEventListener('push',event=>{let data={title:'Pocket Budget',body:'Your daily spending report is available.',url:'/'};try{data={...data,...event.data.json()}}catch{}event.waitUntil(self.registration.showNotification(data.title,{body:data.body,icon:'/icon.svg',badge:'/icon.svg',tag:'pocket-budget-daily',data:{url:data.url||'/'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow(e.notification.data?.url||'/'))});

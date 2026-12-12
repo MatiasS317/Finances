@@ -1,0 +1,9 @@
+import { randomBytes,createHmac,timingSafeEqual,scryptSync,createCipheriv,createDecipheriv } from 'node:crypto';
+export function checkPassword(password,encoded){if(!encoded||!password)return false;const [salt,hash]=encoded.split(':');if(!salt||!hash||hash.length!==128)return false;try{const a=Buffer.from(hash,'hex'),b=scryptSync(password,salt,a.length);return timingSafeEqual(a,b)}catch{return false}}
+function sign(s){return createHmac('sha256',process.env.SESSION_KEY).update(s).digest('base64url')}
+export function sessionToken(){const expiry=Date.now()+14*864e5;const body=Buffer.from(JSON.stringify({v:1,expiry,nonce:randomBytes(12).toString('hex')})).toString('base64url');return `${body}.${sign(body)}`}
+export function checkSession(cookie){if(!process.env.SESSION_KEY||!cookie)return false;const [body,sig]=cookie.split('.');if(!body||!sig)return false;try{const a=Buffer.from(sign(body)),b=Buffer.from(sig);if(a.length!==b.length||!timingSafeEqual(a,b))return false;const obj=JSON.parse(Buffer.from(body,'base64url').toString());return obj.v===1 && Date.now()<obj.expiry}catch{return false}}
+export function getCookie(req,name){return (req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(`${name}=`))?.slice(name.length+1)||''}
+function key(){const k=Buffer.from(process.env.TOKEN_ENCRYPTION_KEY||'','hex');if(k.length!==32)throw Error('TOKEN_ENCRYPTION_KEY must be 64 hex characters');return k}
+export function encrypt(text){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key(),iv),ct=Buffer.concat([cipher.update(text,'utf8'),cipher.final()]);return Buffer.concat([iv,cipher.getAuthTag(),ct]).toString('base64')}
+export function decrypt(text){const b=Buffer.from(text,'base64');const d=createDecipheriv('aes-256-gcm',key(),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));return Buffer.concat([d.update(b.subarray(28)),d.final()]).toString()}
